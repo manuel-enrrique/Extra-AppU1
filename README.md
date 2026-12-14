@@ -14,16 +14,22 @@ MVVM con flujo unidireccional de datos (UDF) sobre `StateFlow`.
 - Densidad de minas configurable con `Slider`: de `2` al `50 %` de las casillas.
 - Alias de jugador validado en tiempo real por el ViewModel.
 - Progresión infinita por niveles con meta calculada dinámicamente.
+- Tarjeta de meta y puntaje junto al tablero, con el botón **Asegurar Puntos**
+  siempre a la vista.
+- Configuración avanzada (tamaño, minas, radar y modo bandera) debajo del
+  tablero para priorizar la lectura del tablero.
 - Bolsa de ronda con multiplicador acumulado según la probabilidad restante.
 - Botón **Asegurar Puntos** para convertir la bolsa en puntaje del nivel.
 - Avance de nivel automático al alcanzar la meta y tablero nuevo por nivel.
 - Modo **Pistas de Radar** con números de adyacencia y flood fill.
 - Modo **Intuición Ciega** sin pistas, con bono de `×1.5` por casilla.
 - Modo **Bandera** para marcar o desmarcar peligro.
+- Contador `Banderas: X / Y minas`, con límite exacto de banderas.
+- Botón **Verificar Banderas** para cerrar el tablero con bono o perder la ronda.
 - Indicador semántico de riesgo de detonación en verde, ámbar o rojo.
 - Progreso exacto hacia la meta con `LinearProgressIndicator`.
 - Récord máximo de la sesión conservado tras un `Game Over`.
-- Bitácora en memoria de las rondas aseguradas, superadas y perdidas.
+- Bitácora en memoria de las rondas aseguradas, superadas, verificadas y perdidas.
 - Tema táctico claro/oscuro con paleta propia, sin color dinámico del sistema.
 
 ## Restricciones de alcance
@@ -115,6 +121,49 @@ todas las adyacencias. Así el jugador nunca pierde por el primer clic.
   segura vale `×1.5`.
 - **Modo Bandera** alterna el toque entre destapar casillas y colocar/quitar
   banderas. Las banderas no alteran la probabilidad real mostrada.
+- El tablero muestra `Banderas: X / Y minas` y bloquea cualquier bandera extra
+  cuando ya se alcanzó el total de minas.
+
+### Verificación de banderas
+
+El botón **Verificar Banderas** se habilita únicamente cuando el jugador colocó
+exactamente todas las banderas del tablero.
+
+```text
+casillasSegurasOcultas = casillas seguras aún no reveladas
+bonoBanderas = round(
+    casillasSegurasOcultas
+    × 10
+    × multiplicadorRonda
+    × (si radar apagado: 1.5, si no: 1.0)
+    × 1.5
+)
+puntosAsegurados = bolsaDeRonda + bonoBanderas
+```
+
+- Si todas las banderas coinciden con minas reales:
+  - se otorga el bono,
+  - el tablero se cierra automáticamente,
+  - si el total alcanza la meta se avanza de nivel; si no, se genera otro
+    tablero del mismo nivel,
+  - la ronda queda en la bitácora como **Banderas verificadas** o **Nivel
+    superado**.
+- Si al menos una bandera está en una casilla segura:
+  - se revela todo el tablero,
+  - se pierde la bolsa de la ronda,
+  - la partida entra en `GAME_OVER`,
+  - la bitácora registra **Banderas incorrectas**.
+
+### Contador de rondas
+
+- La ronda comienza en `1`.
+- Solo avanza cuando el jugador cierra una ronda: asegura puntos, verifica
+  banderas o detona una mina.
+- Cambiar tamaño, minas, radar o modo bandera antes del primer toque no avanza
+  la ronda ni registra entradas en la bitácora. El cambio genera un tablero
+  nuevo, descarta la bolsa actual y conserva el puntaje ya asegurado del nivel.
+- **Reiniciar** vuelve a la ronda `1`, al Nivel `1` y limpia la bitácora. El
+  récord de la sesión se conserva.
 
 ### Riesgo de detonación
 
@@ -200,3 +249,4 @@ Pruebas unitarias del motor:
 4. `feat: create stateless reusable game UI components with state hoisting`
 5. `feat: assemble MineQuestScreen and connect with MainActivity`
 6. `docs: update README with MineQuest architecture and game rules`
+7. `fix: improve MineQuest board layout, flag verification and round counter`

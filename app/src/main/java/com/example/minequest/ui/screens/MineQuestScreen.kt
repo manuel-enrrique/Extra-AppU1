@@ -102,6 +102,7 @@ private fun MineQuestContent(
             item {
                 LevelGoalCard(
                     levelText = uiState.levelText,
+                    roundNumberText = uiState.roundNumberText,
                     playerAlias = uiState.playerAlias,
                     goalText = uiState.levelGoalText,
                     levelScoreText = uiState.levelScoreText,
@@ -126,6 +127,24 @@ private fun MineQuestContent(
             }
 
             item {
+                MineBoardGrid(
+                    cells = uiState.board,
+                    gridSize = uiState.gridSize.size,
+                    flagModeEnabled = uiState.flagModeEnabled,
+                    flagsPlacedText = uiState.flagsPlacedText,
+                    minesText = uiState.minesText,
+                    canVerifyFlags = uiState.canVerifyFlags,
+                    enabled = playing,
+                    onCellTap = { row, column ->
+                        onEvent(MineQuestEvent.CellTapped(row, column))
+                    },
+                    onVerifyFlags = {
+                        onEvent(MineQuestEvent.VerifyFlagsClicked)
+                    }
+                )
+            }
+
+            item {
                 TacticalControlsSection(
                     aliasInput = uiState.aliasInput,
                     aliasError = uiState.aliasError,
@@ -138,7 +157,6 @@ private fun MineQuestContent(
                     maxMinesText = uiState.maxMinesText,
                     radarHintsEnabled = uiState.radarHintsEnabled,
                     flagModeEnabled = uiState.flagModeEnabled,
-                    flagsPlacedText = uiState.flagsPlacedText,
                     enabled = playing,
                     onAliasChanged = { onEvent(MineQuestEvent.AliasChanged(it)) },
                     onGridSizeSelected = {
@@ -152,18 +170,6 @@ private fun MineQuestContent(
                     },
                     onFlagModeChanged = {
                         onEvent(MineQuestEvent.FlagModeToggled(it))
-                    }
-                )
-            }
-
-            item {
-                MineBoardGrid(
-                    cells = uiState.board,
-                    gridSize = uiState.gridSize.size,
-                    flagModeEnabled = uiState.flagModeEnabled,
-                    enabled = playing,
-                    onCellTap = { row, column ->
-                        onEvent(MineQuestEvent.CellTapped(row, column))
                     }
                 )
             }

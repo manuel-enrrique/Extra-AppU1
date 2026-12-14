@@ -27,6 +27,7 @@ data class MineQuestUiState(
 
     val level: Int = 1,
     val levelText: String = "1",
+    val roundNumberText: String = "1",
     val levelGoal: Int = 0,
     val levelGoalText: String = "0",
     val levelScore: Int = 0,
@@ -48,6 +49,7 @@ data class MineQuestUiState(
     val board: List<CellUiModel> = emptyList(),
     val history: List<RoundHistoryItem> = emptyList(),
     val canSecure: Boolean = false,
+    val canVerifyFlags: Boolean = false,
     val hasRevealedSafeCell: Boolean = false,
     val lastOutcome: RoundOutcome? = null,
     val lastOutcomePointsText: String = "",
@@ -68,6 +70,7 @@ data class MineQuestUiState(
         const val LEVEL_GOAL_STEP = 350
         const val BASE_POINTS_PER_CELL = 10
         const val BLIND_MODE_BONUS = 1.5
+        const val FLAG_VERIFY_BONUS_FACTOR = 1.5
         const val MAX_ROUND_MULTIPLIER = 50.0
 
         const val RISK_MODERATE_THRESHOLD = 20f

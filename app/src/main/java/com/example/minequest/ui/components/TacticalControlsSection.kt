@@ -37,7 +37,6 @@ fun TacticalControlsSection(
     maxMinesText: String,
     radarHintsEnabled: Boolean,
     flagModeEnabled: Boolean,
-    flagsPlacedText: String,
     enabled: Boolean,
     onAliasChanged: (String) -> Unit,
     onGridSizeSelected: (GridSizeOption) -> Unit,
@@ -170,12 +169,6 @@ fun TacticalControlsSection(
                 checked = flagModeEnabled,
                 enabled = enabled,
                 onCheckedChange = onFlagModeChanged
-            )
-
-            Text(
-                text = stringResource(R.string.flags_placed_label, flagsPlacedText),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

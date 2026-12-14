@@ -64,6 +64,7 @@ class MineQuestViewModel(
 
                 is MineQuestEvent.CellTapped -> state.onCellTapped(event.row, event.column)
                 MineQuestEvent.SecurePointsClicked -> state.onSecurePoints()
+                MineQuestEvent.VerifyFlagsClicked -> state.onVerifyFlags()
                 MineQuestEvent.RestartGameClicked -> state.initializeNewRun()
             }
         }
@@ -121,15 +122,15 @@ class MineQuestViewModel(
             return initializeNewRun()
         }
 
+        // Changing the board setup abandons the current bag but does not close
+        // a round. Rounds only advance when the player secures points or loses.
         return copy(
-            levelScore = 0,
             roundBag = 0,
             roundMultiplier = 1.0,
             hasRevealedSafeCell = false,
             lastOutcome = null,
             lastOutcomePointsText = "",
-            lastOutcomeMultiplierText = "",
-            roundNumber = roundNumber + 1
+            lastOutcomeMultiplierText = ""
         ).withNewBoard()
     }
 
@@ -249,6 +250,97 @@ class MineQuestViewModel(
         workingBoard: List<CellUiModel>,
         detonatedIndex: Int
     ): MineQuestUiState {
+        return failRound(
+            workingBoard = workingBoard,
+            outcome = RoundOutcome.BUSTED,
+            detonatedIndex = detonatedIndex
+        )
+    }
+
+    private fun MineQuestUiState.onVerifyFlags(): MineQuestUiState {
+        if (phase != GamePhase.PLAYING) return this
+
+        val flaggedCells = board.filter { it.isFlagged }
+        if (mines <= 0 || flaggedCells.size != mines) return this
+
+        if (flaggedCells.any { !it.isMine }) {
+            return failRound(
+                workingBoard = board,
+                outcome = RoundOutcome.FLAG_CHECK_FAILED
+            )
+        }
+
+        val hiddenSafeCells = board.count { !it.isMine && !it.isRevealed }
+        val blindBonus = if (radarHintsEnabled) 1.0 else MineQuestUiState.BLIND_MODE_BONUS
+        val flagBonus = (
+            hiddenSafeCells *
+                MineQuestUiState.BASE_POINTS_PER_CELL *
+                roundMultiplier *
+                blindBonus *
+                MineQuestUiState.FLAG_VERIFY_BONUS_FACTOR
+            ).roundToInt()
+
+        return secureRound(
+            securedPoints = roundBag + flagBonus,
+            securedMultiplier = roundMultiplier,
+            sameLevelOutcome = RoundOutcome.FLAG_VERIFIED
+        )
+    }
+
+    private fun MineQuestUiState.onSecurePoints(): MineQuestUiState {
+        if (phase != GamePhase.PLAYING) return this
+        if (!hasRevealedSafeCell || aliasError != null || roundBag <= 0) return this
+
+        return secureRound(
+            securedPoints = roundBag,
+            securedMultiplier = roundMultiplier,
+            sameLevelOutcome = RoundOutcome.SECURED
+        )
+    }
+
+    private fun MineQuestUiState.secureRound(
+        securedPoints: Int,
+        securedMultiplier: Double,
+        sameLevelOutcome: RoundOutcome
+    ): MineQuestUiState {
+        val totalScore = levelScore + securedPoints
+        val leveledUp = totalScore >= levelGoal
+        val newLevel = if (leveledUp) level + 1 else level
+        val newSessionScore = if (leveledUp) sessionScore + totalScore else sessionScore
+        val newLevelScore = if (leveledUp) 0 else levelScore + securedPoints
+        val newRecord = maxOf(sessionRecord, sessionScore + totalScore)
+        val outcome = if (leveledUp) RoundOutcome.LEVEL_UP else sameLevelOutcome
+        val pointsForHistory = if (leveledUp) totalScore else securedPoints
+
+        val historyItem = createHistoryItem(
+            outcome = outcome,
+            points = pointsForHistory,
+            multiplier = securedMultiplier
+        )
+
+        return copy(
+            level = newLevel,
+            levelText = newLevel.toString(),
+            sessionScore = newSessionScore,
+            levelScore = newLevelScore,
+            roundBag = 0,
+            roundMultiplier = 1.0,
+            sessionRecord = newRecord,
+            lastOutcome = outcome,
+            lastOutcomePointsText = integerFormatter.format(pointsForHistory),
+            lastOutcomeMultiplierText = decimalFormatter.format(securedMultiplier),
+            roundNumber = roundNumber + 1,
+            historySequence = historySequence + 1,
+            history = (listOf(historyItem) + history)
+                .take(MineQuestUiState.MAX_HISTORY_ITEMS)
+        ).withNewBoard()
+    }
+
+    private fun MineQuestUiState.failRound(
+        workingBoard: List<CellUiModel> = board,
+        outcome: RoundOutcome,
+        detonatedIndex: Int? = null
+    ): MineQuestUiState {
         val lostBag = roundBag
         val lostMultiplier = roundMultiplier
         val newRecord = maxOf(sessionRecord, sessionScore + levelScore)
@@ -269,7 +361,7 @@ class MineQuestViewModel(
         }
 
         val historyItem = createHistoryItem(
-            outcome = RoundOutcome.BUSTED,
+            outcome = outcome,
             points = -lostBag,
             multiplier = lostMultiplier
         )
@@ -280,72 +372,14 @@ class MineQuestViewModel(
             roundBag = 0,
             roundMultiplier = 1.0,
             sessionRecord = newRecord,
-            lastOutcome = RoundOutcome.BUSTED,
+            lastOutcome = outcome,
             lastOutcomePointsText = integerFormatter.format(lostBag),
             lastOutcomeMultiplierText = decimalFormatter.format(lostMultiplier),
+            roundNumber = roundNumber + 1,
             historySequence = historySequence + 1,
             history = (listOf(historyItem) + history)
                 .take(MineQuestUiState.MAX_HISTORY_ITEMS)
         ).recalculateDerived()
-    }
-
-    private fun MineQuestUiState.onSecurePoints(): MineQuestUiState {
-        if (phase != GamePhase.PLAYING) return this
-        if (!hasRevealedSafeCell || aliasError != null || roundBag <= 0) return this
-
-        val securedBag = roundBag
-        val securedMultiplier = roundMultiplier
-        val totalScore = levelScore + securedBag
-
-        return if (totalScore >= levelGoal) {
-            val newSessionScore = sessionScore + totalScore
-            val newRecord = maxOf(sessionRecord, newSessionScore)
-            val nextLevel = level + 1
-            val historyItem = createHistoryItem(
-                outcome = RoundOutcome.LEVEL_UP,
-                points = totalScore,
-                multiplier = securedMultiplier
-            )
-
-            copy(
-                level = nextLevel,
-                levelText = nextLevel.toString(),
-                sessionScore = newSessionScore,
-                levelScore = 0,
-                roundBag = 0,
-                roundMultiplier = 1.0,
-                sessionRecord = newRecord,
-                lastOutcome = RoundOutcome.LEVEL_UP,
-                lastOutcomePointsText = integerFormatter.format(totalScore),
-                lastOutcomeMultiplierText = decimalFormatter.format(securedMultiplier),
-                roundNumber = roundNumber + 1,
-                historySequence = historySequence + 1,
-                history = (listOf(historyItem) + history)
-                    .take(MineQuestUiState.MAX_HISTORY_ITEMS)
-            ).withNewBoard()
-        } else {
-            val newLevelScore = levelScore + securedBag
-            val newRecord = maxOf(sessionRecord, sessionScore + newLevelScore)
-            val historyItem = createHistoryItem(
-                outcome = RoundOutcome.SECURED,
-                points = securedBag,
-                multiplier = securedMultiplier
-            )
-
-            copy(
-                levelScore = newLevelScore,
-                roundBag = 0,
-                roundMultiplier = 1.0,
-                sessionRecord = newRecord,
-                lastOutcome = RoundOutcome.SECURED,
-                lastOutcomePointsText = integerFormatter.format(securedBag),
-                lastOutcomeMultiplierText = decimalFormatter.format(securedMultiplier),
-                roundNumber = roundNumber + 1,
-                historySequence = historySequence + 1,
-                history = (listOf(historyItem) + history)
-                    .take(MineQuestUiState.MAX_HISTORY_ITEMS)
-            ).withNewBoard()
-        }
     }
 
     private fun MineQuestUiState.initializeNewRun(): MineQuestUiState {
@@ -361,7 +395,9 @@ class MineQuestViewModel(
             phase = GamePhase.PLAYING,
             lastOutcome = null,
             lastOutcomePointsText = "",
-            lastOutcomeMultiplierText = ""
+            lastOutcomeMultiplierText = "",
+            history = emptyList(),
+            historySequence = 0
         ).withNewBoard()
     }
 
@@ -412,6 +448,7 @@ class MineQuestViewModel(
         return copy(
             aliasIsValid = aliasError == null,
             levelText = level.toString(),
+            roundNumberText = integerFormatter.format(roundNumber),
             levelGoalText = integerFormatter.format(levelGoal),
             levelScoreText = integerFormatter.format(levelScore),
             roundBagText = integerFormatter.format(roundBag),
@@ -426,6 +463,9 @@ class MineQuestViewModel(
                 hasRevealedSafeCell &&
                 aliasError == null &&
                 roundBag > 0,
+            canVerifyFlags = phase == GamePhase.PLAYING &&
+                mines > 0 &&
+                flagsPlaced == mines,
             flagsPlacedText = integerFormatter.format(flagsPlaced),
             minesText = integerFormatter.format(mines),
             maxMinesText = integerFormatter.format(maxMines),

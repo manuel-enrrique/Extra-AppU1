@@ -11,5 +11,6 @@ sealed interface MineQuestEvent {
     data class FlagModeToggled(val enabled: Boolean) : MineQuestEvent
     data class CellTapped(val row: Int, val column: Int) : MineQuestEvent
     data object SecurePointsClicked : MineQuestEvent
+    data object VerifyFlagsClicked : MineQuestEvent
     data object RestartGameClicked : MineQuestEvent
 }

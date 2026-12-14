@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -40,8 +41,12 @@ fun MineBoardGrid(
     cells: List<CellUiModel>,
     gridSize: Int,
     flagModeEnabled: Boolean,
+    flagsPlacedText: String,
+    minesText: String,
+    canVerifyFlags: Boolean,
     enabled: Boolean,
     onCellTap: (Int, Int) -> Unit,
+    onVerifyFlags: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -59,21 +64,10 @@ fun MineBoardGrid(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column {
-                    Text(
-                        text = stringResource(R.string.board_title),
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.board_size_label,
-                            gridSize,
-                            gridSize
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Text(
+                    text = stringResource(R.string.board_title),
+                    style = MaterialTheme.typography.titleLarge
+                )
 
                 Surface(
                     shape = RoundedCornerShape(50),
@@ -103,6 +97,20 @@ fun MineBoardGrid(
                 }
             }
 
+            Text(
+                text = stringResource(R.string.board_guide),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            FlagVerificationRow(
+                flagsPlacedText = flagsPlacedText,
+                minesText = minesText,
+                canVerifyFlags = canVerifyFlags,
+                enabled = enabled,
+                onVerifyFlags = onVerifyFlags
+            )
+
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -131,6 +139,38 @@ fun MineBoardGrid(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun FlagVerificationRow(
+    flagsPlacedText: String,
+    minesText: String,
+    canVerifyFlags: Boolean,
+    enabled: Boolean,
+    onVerifyFlags: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = stringResource(
+                R.string.flags_placed_label,
+                flagsPlacedText,
+                minesText
+            ),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold
+        )
+        Button(
+            onClick = onVerifyFlags,
+            enabled = enabled && canVerifyFlags
+        ) {
+            Text(text = stringResource(R.string.action_verify_flags))
         }
     }
 }

@@ -6,7 +6,7 @@
     <string name="action_secure_points">Asegurar puntos</string>
     <string name="action_restart_run">Reiniciar desde Nivel 1</string>
 
-    <string name="level_number">Nivel %1$s</string>
+    <string name="level_and_round">Nivel %1$s · Ronda %2$s</string>
     <string name="level_goal_label">Meta del nivel</string>
     <string name="level_score_label">Puntaje del nivel</string>
     <string name="current_score_label">Puntaje actual</string>
@@ -14,7 +14,6 @@
     <string name="round_bag_label">Bolsa de ronda</string>
     <string name="multiplier_label">Multiplicador</string>
     <string name="multiplier_value">x%1$s</string>
-    <string name="risk_probability_label">Riesgo de detonación</string>
     <string name="risk_level_low">Riesgo bajo</string>
     <string name="risk_level_moderate">Riesgo moderado</string>
     <string name="risk_level_high">Riesgo crítico</string>
@@ -24,7 +23,8 @@
     <string name="status_secured">Puntos asegurados. Nuevo tablero del mismo nivel.</string>
     <string name="status_level_up">Nivel superado. La meta aumenta.</string>
     <string name="status_busted">Mina detonada. Perdiste la bolsa de esta ronda.</string>
-    <string name="status_playing">Calcula el riesgo y asegura la bolsa antes de avanzar.</string>
+    <string name="status_flag_verified">Banderas verificadas. Tablero superado con bono.</string>
+    <string name="status_flag_check_failed">Banderas incorrectas. El tablero quedó expuesto y perdiste la ronda.</string>
     <string name="secure_hint_no_cells">Destapa al menos una casilla segura para asegurar puntos.</string>
     <string name="secure_hint_invalid_alias">Corrige el alias para poder asegurar puntos.</string>
     <string name="secure_hint_no_bag">La bolsa de ronda está vacía.</string>
@@ -50,10 +50,11 @@
     <string name="blind_mode_active">Modo intuición ciega activo · bono ×1.5</string>
     <string name="flag_mode_label">Modo bandera</string>
     <string name="flag_mode_description">Alterna entre destapar y marcar peligro</string>
-    <string name="flags_placed_label">Banderas colocadas: %1$s</string>
+    <string name="flags_placed_label">Banderas: %1$s / %2$s minas</string>
 
     <string name="board_title">Tablero táctico</string>
-    <string name="board_size_label">%1$d × %2$d</string>
+    <string name="board_guide">Toca para descubrir (los números indican minas vecinas) o usa Bandera para marcar bombas.</string>
+    <string name="action_verify_flags">Verificar banderas</string>
     <string name="board_mode_reveal">Modo destapar</string>
     <string name="board_mode_flag">Modo bandera</string>
     <string name="cell_hidden_description">Casilla oculta, fila %1$d, columna %2$d</string>
@@ -66,11 +67,13 @@
     <string name="cell_mine_symbol">✹</string>
 
     <string name="history_title">Bitácora de rondas</string>
-    <string name="history_empty">Aún no hay rondas aseguradas en esta sesión.</string>
+    <string name="history_empty">Aún no hay rondas registradas en esta sesión.</string>
     <string name="history_round_level">Ronda %1$s · Nivel %2$s</string>
     <string name="history_secured">Puntos asegurados</string>
     <string name="history_level_up">Nivel superado</string>
+    <string name="history_flag_verified">Banderas verificadas</string>
     <string name="history_busted">Mina detonada</string>
+    <string name="history_flag_check_failed">Banderas incorrectas</string>
     <string name="history_points_value">%1$s pts</string>
     <string name="history_multiplier_value">x%1$s</string>
 </resources>

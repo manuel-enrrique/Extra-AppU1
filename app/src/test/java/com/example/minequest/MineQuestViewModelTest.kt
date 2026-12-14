@@ -4,6 +4,7 @@ import com.example.minequest.model.AliasError
 import com.example.minequest.model.GamePhase
 import com.example.minequest.model.GridSizeOption
 import com.example.minequest.model.MineQuestEvent
+import com.example.minequest.model.RoundOutcome
 import com.example.minequest.viewmodel.MineQuestViewModel
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
@@ -14,7 +15,7 @@ import org.junit.Test
 class MineQuestViewModelTest {
 
     @Test
-    fun initialStateBuildsBoardGoalAndValidAlias() {
+    fun initialStateBuildsBoardGoalAndRequiresAlias() {
         val viewModel = MineQuestViewModel(Random(7))
         val state = viewModel.uiState.value
 
@@ -95,5 +96,135 @@ class MineQuestViewModelTest {
         assertEquals(0, state.levelScore)
         assertEquals(0, state.roundBag)
         assertFalse(state.canSecure)
+    }
+
+    @Test
+    fun configurationChangesBeforeFirstTapDoNotAdvanceRoundOrLogHistory() {
+        val viewModel = MineQuestViewModel(Random(7))
+
+        viewModel.onEvent(MineQuestEvent.GridSizeSelected(GridSizeOption.SIX))
+        viewModel.onEvent(MineQuestEvent.MineDensityChanged(10f))
+        viewModel.onEvent(MineQuestEvent.RadarHintsToggled(false))
+
+        val state = viewModel.uiState.value
+        assertEquals(1, state.roundNumber)
+        assertEquals("1", state.roundNumberText)
+        assertTrue(state.history.isEmpty())
+        assertEquals(36, state.board.size)
+        assertEquals(10, state.mines)
+        assertFalse(state.radarHintsEnabled)
+    }
+
+    @Test
+    fun playerCannotPlaceMoreFlagsThanMines() {
+        val viewModel = MineQuestViewModel(Random(7))
+        viewModel.onEvent(MineQuestEvent.FlagModeToggled(true))
+
+        val targets = viewModel.uiState.value.board.take(viewModel.uiState.value.mines + 1)
+        targets.forEach { cell ->
+            viewModel.onEvent(MineQuestEvent.CellTapped(cell.row, cell.column))
+        }
+
+        val state = viewModel.uiState.value
+        assertEquals(state.mines, state.board.count { it.isFlagged })
+        assertTrue(state.canVerifyFlags)
+    }
+
+    @Test
+    fun correctFlagVerificationWinsBoardWithBonus() {
+        val viewModel = MineQuestViewModel(Random(7))
+        viewModel.onEvent(MineQuestEvent.FlagModeToggled(true))
+
+        val mines = viewModel.uiState.value.board.filter { it.isMine }
+        mines.forEach { cell ->
+            viewModel.onEvent(MineQuestEvent.CellTapped(cell.row, cell.column))
+        }
+        assertTrue(viewModel.uiState.value.canVerifyFlags)
+
+        viewModel.onEvent(MineQuestEvent.VerifyFlagsClicked)
+
+        val state = viewModel.uiState.value
+        assertEquals(GamePhase.PLAYING, state.phase)
+        assertEquals(RoundOutcome.FLAG_VERIFIED, state.lastOutcome)
+        assertEquals(1, state.level)
+        assertEquals(300, state.levelScore)
+        assertEquals(300, state.sessionRecord)
+        assertEquals(2, state.roundNumber)
+        assertEquals(1, state.history.size)
+        assertEquals(RoundOutcome.FLAG_VERIFIED, state.history.first().outcome)
+        assertEquals(0, state.board.count { it.isFlagged })
+        assertFalse(state.canVerifyFlags)
+    }
+
+    @Test
+    fun incorrectFlagVerificationRevealsBoardAndEndsRun() {
+        val viewModel = MineQuestViewModel(Random(7))
+        viewModel.onEvent(MineQuestEvent.FlagModeToggled(true))
+
+        val initial = viewModel.uiState.value
+        val mineCells = initial.board.filter { it.isMine }
+        val safeCell = initial.board.first { !it.isMine }
+        val targets = mineCells.drop(1) + safeCell
+
+        targets.forEach { cell ->
+            viewModel.onEvent(MineQuestEvent.CellTapped(cell.row, cell.column))
+        }
+        assertEquals(initial.mines, viewModel.uiState.value.board.count { it.isFlagged })
+
+        viewModel.onEvent(MineQuestEvent.VerifyFlagsClicked)
+
+        val state = viewModel.uiState.value
+        assertEquals(GamePhase.GAME_OVER, state.phase)
+        assertEquals(RoundOutcome.FLAG_CHECK_FAILED, state.lastOutcome)
+        assertEquals(2, state.roundNumber)
+        assertEquals(1, state.history.size)
+        assertEquals(
+            RoundOutcome.FLAG_CHECK_FAILED,
+            state.history.first().outcome
+        )
+        assertTrue(state.board.all { it.isRevealed })
+        assertEquals(0, state.board.count { it.isFlagged })
+    }
+
+    @Test
+    fun detonationClosesRoundAndAdvancesCounter() {
+        val viewModel = MineQuestViewModel(Random(11))
+        val firstMine = viewModel.uiState.value.board.first { it.isMine }
+        viewModel.onEvent(MineQuestEvent.CellTapped(firstMine.row, firstMine.column))
+
+        val mineAfterRelocation = viewModel.uiState.value.board.first { it.isMine }
+        viewModel.onEvent(
+            MineQuestEvent.CellTapped(
+                mineAfterRelocation.row,
+                mineAfterRelocation.column
+            )
+        )
+
+        val state = viewModel.uiState.value
+        assertEquals(GamePhase.GAME_OVER, state.phase)
+        assertEquals(2, state.roundNumber)
+        assertEquals(1, state.history.size)
+        assertEquals(RoundOutcome.BUSTED, state.history.first().outcome)
+    }
+
+    @Test
+    fun restartResetsRoundCounterAndClearsHistory() {
+        val viewModel = MineQuestViewModel(Random(7))
+        viewModel.onEvent(MineQuestEvent.AliasChanged("Nova_7"))
+
+        val safeCell = viewModel.uiState.value.board.first { !it.isMine }
+        viewModel.onEvent(MineQuestEvent.CellTapped(safeCell.row, safeCell.column))
+        viewModel.onEvent(MineQuestEvent.SecurePointsClicked)
+        assertFalse(viewModel.uiState.value.history.isEmpty())
+
+        viewModel.onEvent(MineQuestEvent.RestartGameClicked)
+
+        val state = viewModel.uiState.value
+        assertEquals(1, state.roundNumber)
+        assertEquals("1", state.roundNumberText)
+        assertTrue(state.history.isEmpty())
+        assertEquals(1, state.level)
+        assertEquals(0, state.levelScore)
+        assertEquals(0, state.sessionScore)
     }
 }

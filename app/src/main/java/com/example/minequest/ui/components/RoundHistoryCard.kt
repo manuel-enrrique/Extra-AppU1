@@ -65,12 +65,17 @@ private fun HistoryRow(item: RoundHistoryItem) {
     val outcomeColor = when (item.outcome) {
         RoundOutcome.SECURED -> MaterialTheme.colorScheme.tertiary
         RoundOutcome.LEVEL_UP -> MaterialTheme.colorScheme.primary
+        RoundOutcome.FLAG_VERIFIED -> MaterialTheme.colorScheme.tertiary
         RoundOutcome.BUSTED -> MaterialTheme.colorScheme.error
+        RoundOutcome.FLAG_CHECK_FAILED -> MaterialTheme.colorScheme.error
     }
     val outcomeLabel = when (item.outcome) {
         RoundOutcome.SECURED -> stringResource(R.string.history_secured)
         RoundOutcome.LEVEL_UP -> stringResource(R.string.history_level_up)
+        RoundOutcome.FLAG_VERIFIED -> stringResource(R.string.history_flag_verified)
         RoundOutcome.BUSTED -> stringResource(R.string.history_busted)
+        RoundOutcome.FLAG_CHECK_FAILED ->
+            stringResource(R.string.history_flag_check_failed)
     }
 
     Row(

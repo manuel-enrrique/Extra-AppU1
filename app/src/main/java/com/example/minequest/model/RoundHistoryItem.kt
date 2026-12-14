@@ -6,7 +6,9 @@ package com.example.minequest.model
 enum class RoundOutcome {
     SECURED,
     LEVEL_UP,
-    BUSTED
+    FLAG_VERIFIED,
+    BUSTED,
+    FLAG_CHECK_FAILED
 }
 
 /**

@@ -34,6 +34,7 @@ import com.example.minequest.ui.theme.MineQuestTheme
 @Composable
 fun LevelGoalCard(
     levelText: String,
+    roundNumberText: String,
     playerAlias: String,
     goalText: String,
     levelScoreText: String,
@@ -67,7 +68,8 @@ fun LevelGoalCard(
             contentColor = MaterialTheme.colorScheme.onErrorContainer
         }
 
-        outcome == RoundOutcome.LEVEL_UP -> {
+        outcome == RoundOutcome.LEVEL_UP ||
+            outcome == RoundOutcome.FLAG_VERIFIED -> {
             containerColor = mineQuestColors.riskLowContainer
             contentColor = mineQuestColors.riskLowContent
         }
@@ -94,13 +96,23 @@ fun LevelGoalCard(
         RiskLevel.HIGH -> stringResource(R.string.risk_level_high)
     }
 
-    val statusText = when (phase) {
-        GamePhase.GAME_OVER -> stringResource(R.string.status_busted)
+    val statusText: String? = when (phase) {
+        GamePhase.GAME_OVER -> when (outcome) {
+            RoundOutcome.FLAG_CHECK_FAILED ->
+                stringResource(R.string.status_flag_check_failed)
+
+            else -> stringResource(R.string.status_busted)
+        }
+
         GamePhase.PLAYING -> when (outcome) {
             RoundOutcome.SECURED -> stringResource(R.string.status_secured)
             RoundOutcome.LEVEL_UP -> stringResource(R.string.status_level_up)
+            RoundOutcome.FLAG_VERIFIED -> stringResource(R.string.status_flag_verified)
+            RoundOutcome.FLAG_CHECK_FAILED ->
+                stringResource(R.string.status_flag_check_failed)
+
             RoundOutcome.BUSTED -> stringResource(R.string.status_busted)
-            null -> stringResource(R.string.status_playing)
+            null -> null
         }
     }
 
@@ -122,7 +134,11 @@ fun LevelGoalCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(R.string.level_number, levelText),
+                        text = stringResource(
+                            R.string.level_and_round,
+                            levelText,
+                            roundNumberText
+                        ),
                         style = MaterialTheme.typography.headlineSmall
                     )
                     if (playerAlias.isNotBlank()) {
@@ -191,17 +207,17 @@ fun LevelGoalCard(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                MetricBlock(
-                    label = stringResource(R.string.multiplier_label),
-                    value = stringResource(R.string.multiplier_value, multiplierText),
-                    modifier = Modifier.weight(1f)
+                Text(
+                    text = stringResource(R.string.multiplier_label),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = LocalContentColor.current.copy(alpha = 0.75f)
                 )
-                MetricBlock(
-                    label = stringResource(R.string.risk_probability_label),
-                    value = riskText,
-                    modifier = Modifier.weight(1f)
+                Text(
+                    text = stringResource(R.string.multiplier_value, multiplierText),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold
                 )
             }
 
@@ -231,10 +247,12 @@ fun LevelGoalCard(
                 )
             }
 
-            Text(
-                text = statusText,
-                style = MaterialTheme.typography.bodyMedium
-            )
+            statusText?.let { text ->
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
 
             if (
                 phase == GamePhase.PLAYING &&
@@ -302,7 +320,7 @@ fun LevelGoalCard(
                         Text(text = stringResource(R.string.action_secure_points))
                     }
 
-                    if (!canSecure) {
+                    if (!canSecure && outcome == null) {
                         val hint = when {
                             !aliasIsValid -> R.string.secure_hint_invalid_alias
                             !hasRevealedSafeCell -> R.string.secure_hint_no_cells
