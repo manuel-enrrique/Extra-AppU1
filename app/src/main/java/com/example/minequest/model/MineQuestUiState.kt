@@ -1,0 +1,91 @@
+package com.example.minequest.model
+
+/**
+ * Immutable snapshot of the complete MineQuest screen.
+ *
+ * The ViewModel is the only producer of this state. Fields ending in "Text"
+ * already contain locale-formatted numeric values or cell labels, so the UI
+ * never performs game math or manual string formatting.
+ */
+data class MineQuestUiState(
+    val playerAlias: String = DEFAULT_ALIAS,
+    val aliasInput: String = DEFAULT_ALIAS,
+    val aliasError: AliasError? = null,
+    val aliasIsValid: Boolean = true,
+
+    val gridSize: GridSizeOption = GridSizeOption.FIVE,
+    val mines: Int = DEFAULT_MINES,
+    val minMines: Int = MIN_MINES,
+    val maxMines: Int = DEFAULT_MAX_MINES,
+    val minesText: String = DEFAULT_MINES.toString(),
+    val maxMinesText: String = DEFAULT_MAX_MINES.toString(),
+    val mineSliderSteps: Int = DEFAULT_MAX_MINES - MIN_MINES - 1,
+
+    val radarHintsEnabled: Boolean = true,
+    val flagModeEnabled: Boolean = false,
+    val flagsPlacedText: String = "0",
+
+    val level: Int = 1,
+    val levelText: String = "1",
+    val levelGoal: Int = 0,
+    val levelGoalText: String = "0",
+    val levelScore: Int = 0,
+    val levelScoreText: String = "0",
+    val sessionScore: Int = 0,
+    val roundBag: Int = 0,
+    val roundBagText: String = "0",
+    val currentScore: Int = 0,
+    val currentScoreText: String = "0",
+    val roundMultiplier: Double = 1.0,
+    val roundMultiplierText: String = "1.00",
+    val progress: Float = 0f,
+    val progressText: String = "0%",
+    val sessionRecord: Int = 0,
+    val sessionRecordText: String = "0",
+    val detonationRiskPercent: Float = 0f,
+    val detonationRiskText: String = "0.0%",
+    val riskLevel: RiskLevel = RiskLevel.LOW,
+
+    val phase: GamePhase = GamePhase.PLAYING,
+    val board: List<CellUiModel> = emptyList(),
+    val history: List<RoundHistoryItem> = emptyList(),
+    val canSecure: Boolean = false,
+    val hasRevealedSafeCell: Boolean = false,
+    val lastOutcome: RoundOutcome? = null,
+    val lastOutcomePointsText: String = "",
+    val lastOutcomeMultiplierText: String = "",
+    val roundNumber: Int = 1,
+    val historySequence: Int = 0
+) {
+    companion object {
+        const val DEFAULT_ALIAS = "Agente"
+        const val DEFAULT_MINES = 5
+        const val MIN_MINES = 2
+        const val DEFAULT_MAX_MINES = 12
+
+        const val MIN_ALIAS_LENGTH = 3
+        const val MAX_ALIAS_LENGTH = 16
+        const val MAX_HISTORY_ITEMS = 30
+
+        const val BASE_LEVEL_GOAL = 300
+        const val LEVEL_GOAL_STEP = 350
+        const val BASE_POINTS_PER_CELL = 10
+        const val BLIND_MODE_BONUS = 1.5
+        const val MAX_ROUND_MULTIPLIER = 50.0
+
+        const val RISK_MODERATE_THRESHOLD = 20f
+        const val RISK_HIGH_THRESHOLD = 40f
+    }
+}
+
+enum class GamePhase {
+    PLAYING,
+    GAME_OVER
+}
+
+enum class AliasError {
+    REQUIRED,
+    TOO_SHORT,
+    TOO_LONG,
+    INVALID_CHARACTERS
+}
