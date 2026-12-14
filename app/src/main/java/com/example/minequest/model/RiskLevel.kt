@@ -1,7 +1,7 @@
 package com.example.minequest.model
 
 /**
- * Semantic risk level used by the status card to pick a container color.
+ * Nivel semántico de riesgo usado por la tarjeta de estado para elegir el color del contenedor.
  */
 enum class RiskLevel {
     LOW,

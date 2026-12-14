@@ -21,8 +21,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
- * Owns the complete in-memory MineQuest engine: board generation, mine
- * placement, adjacency, flood fill, risk math, scoring and level goals.
+ * Controla el motor completo en memoria de MineQuest: generación del tablero, colocación
+ * de minas, adyacencia, flood fill, cálculo de riesgo, puntaje y metas por nivel.
  */
 class MineQuestViewModel(
     private val random: Random = Random.Default
@@ -122,8 +122,8 @@ class MineQuestViewModel(
             return initializeNewRun()
         }
 
-        // Changing the board setup abandons the current bag but does not close
-        // a round. Rounds only advance when the player secures points or loses.
+        // Cambiar la configuración del tablero abandona la bolsa actual, pero no cierra
+        // la ronda. Las rondas solo avanzan cuando el jugador asegura puntos o pierde.
         return copy(
             roundBag = 0,
             roundMultiplier = 1.0,
@@ -188,8 +188,8 @@ class MineQuestViewModel(
         var workingBoard = board
         var targetCell = cell
 
-        // First reveal on every board is guaranteed to be safe: relocate the
-        // mine before adjacency values are recalculated.
+        // El primer destape de cada tablero está garantizado como seguro: se reubica la
+        // mina antes de recalcular los valores de adyacencia.
         if (!hasRevealedSafeCell && targetCell.isMine) {
             workingBoard = relocateMine(workingBoard, index, size)
             targetCell = workingBoard[index]

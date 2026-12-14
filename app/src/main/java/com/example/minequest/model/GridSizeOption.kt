@@ -1,7 +1,7 @@
 package com.example.minequest.model
 
 /**
- * Available tactical grid dimensions.
+ * Dimensiones disponibles de la cuadrícula táctica.
  */
 enum class GridSizeOption(val size: Int) {
     FIVE(5),

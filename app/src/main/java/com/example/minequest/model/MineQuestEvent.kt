@@ -1,7 +1,7 @@
 package com.example.minequest.model
 
 /**
- * Every user interaction enters the ViewModel through this sealed contract.
+ * Cada interacción del usuario entra al ViewModel a través de este contrato sellado.
  */
 sealed interface MineQuestEvent {
     data class AliasChanged(val text: String) : MineQuestEvent

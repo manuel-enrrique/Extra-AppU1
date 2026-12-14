@@ -2,7 +2,7 @@ package com.example.minequest.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Light tactical palette
+// Paleta táctica clara
 val LightPrimary = Color(0xFF00695C)
 val LightOnPrimary = Color(0xFFFFFFFF)
 val LightPrimaryContainer = Color(0xFFB2DFDB)
@@ -27,7 +27,7 @@ val LightOnError = Color(0xFFFFFFFF)
 val LightErrorContainer = Color(0xFFFFDAD6)
 val LightOnErrorContainer = Color(0xFF410002)
 
-// Dark tactical palette
+// Paleta táctica oscura
 val DarkPrimary = Color(0xFF5EEAD4)
 val DarkOnPrimary = Color(0xFF003731)
 val DarkPrimaryContainer = Color(0xFF115E59)
@@ -52,7 +52,7 @@ val DarkOnError = Color(0xFF690005)
 val DarkErrorContainer = Color(0xFF7F1D1D)
 val DarkOnErrorContainer = Color(0xFFFFE2DE)
 
-// Semantic cell and status colors (light)
+// Colores semánticos de celdas y estado (claro)
 val LightCellHidden = Color(0xFFDCEAE5)
 val LightCellHiddenContent = Color(0xFF2C4A41)
 val LightCellRevealed = Color(0xFFFFFFFF)
@@ -71,7 +71,7 @@ val LightRiskHighContainer = Color(0xFFFFDAD6)
 val LightRiskHighContent = Color(0xFF8C1D18)
 val LightBoardFrame = Color(0xFF7A9890)
 
-// Semantic cell and status colors (dark)
+// Colores semánticos de celdas y estado (oscuro)
 val DarkCellHidden = Color(0xFF1C2A26)
 val DarkCellHiddenContent = Color(0xFFA7BDB5)
 val DarkCellRevealed = Color(0xFF111816)
@@ -90,7 +90,7 @@ val DarkRiskHighContainer = Color(0xFF5C1512)
 val DarkRiskHighContent = Color(0xFFFFB4AB)
 val DarkBoardFrame = Color(0xFF3B554E)
 
-// Number palette for adjacency values 1..8
+// Paleta de números para valores de adyacencia 1..8
 val LightNumberColors = listOf(
     Color(0xFF0E7490),
     Color(0xFF15803D),

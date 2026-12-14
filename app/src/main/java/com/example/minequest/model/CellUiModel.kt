@@ -1,8 +1,8 @@
 package com.example.minequest.model
 
 /**
- * Visual state of a single board cell. The ViewModel owns the transition
- * between these states; the UI only maps them to colors and icons.
+ * Estado visual de una casilla del tablero. El ViewModel controla la transición
+ * entre estos estados; la UI solo los mapea a colores e iconos.
  */
 enum class CellVisualState {
     HIDDEN,
@@ -14,7 +14,7 @@ enum class CellVisualState {
 }
 
 /**
- * Immutable representation of one board cell.
+ * Representación inmutable de una casilla del tablero.
  */
 data class CellUiModel(
     val row: Int,

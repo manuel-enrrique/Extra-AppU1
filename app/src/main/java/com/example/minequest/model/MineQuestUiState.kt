@@ -1,11 +1,11 @@
 package com.example.minequest.model
 
 /**
- * Immutable snapshot of the complete MineQuest screen.
+ * Snapshot inmutable de la pantalla completa de MineQuest.
  *
- * The ViewModel is the only producer of this state. Fields ending in "Text"
- * already contain locale-formatted numeric values or cell labels, so the UI
- * never performs game math or manual string formatting.
+ * El ViewModel es el único productor de este estado. Los campos que terminan en "Text"
+ * ya contienen valores numéricos formateados por locale o etiquetas de celda, así que la UI
+ * nunca realiza cálculos del juego ni formateo manual de cadenas.
  */
 data class MineQuestUiState(
     val playerAlias: String = "",

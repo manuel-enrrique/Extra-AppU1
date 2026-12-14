@@ -1,7 +1,7 @@
 package com.example.minequest.model
 
 /**
- * Outcome of a closed round, kept only in memory for the session log.
+ * Resultado de una ronda cerrada, guardado solo en memoria para la bitácora de la sesión.
  */
 enum class RoundOutcome {
     SECURED,
@@ -12,7 +12,7 @@ enum class RoundOutcome {
 }
 
 /**
- * Immutable row for the in-memory round history.
+ * Fila inmutable para el historial de rondas en memoria.
  */
 data class RoundHistoryItem(
     val id: Int,
