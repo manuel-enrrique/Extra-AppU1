@@ -6,9 +6,5 @@ package com.example.minequest.model
 enum class GridSizeOption(val size: Int) {
     FIVE(5),
     SIX(6),
-    SEVEN(7);
-
-    companion object {
-        val DEFAULT: GridSizeOption = FIVE
-    }
+    SEVEN(7)
 }

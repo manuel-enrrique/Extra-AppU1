@@ -31,17 +31,19 @@ class MineQuestViewModel(
     private val _uiState = MutableStateFlow(MineQuestUiState())
     val uiState: StateFlow<MineQuestUiState> = _uiState.asStateFlow()
 
+    private val numberLocale: Locale = Locale.getDefault()
+
     private val integerFormatter: NumberFormat =
-        NumberFormat.getIntegerInstance(Locale.US)
+        NumberFormat.getIntegerInstance(numberLocale)
 
     private val percentFormatter: NumberFormat =
-        NumberFormat.getPercentInstance(Locale.US).apply {
+        NumberFormat.getPercentInstance(numberLocale).apply {
             minimumFractionDigits = 0
             maximumFractionDigits = 0
         }
 
     private val decimalFormatter: NumberFormat =
-        NumberFormat.getNumberInstance(Locale.US).apply {
+        NumberFormat.getNumberInstance(numberLocale).apply {
             minimumFractionDigits = 2
             maximumFractionDigits = 2
         }
@@ -262,7 +264,6 @@ class MineQuestViewModel(
             cell.copy(
                 isRevealed = true,
                 isFlagged = false,
-                isDetonated = index == detonatedIndex,
                 visualState = visualState
             )
         }
@@ -414,14 +415,12 @@ class MineQuestViewModel(
             levelGoalText = integerFormatter.format(levelGoal),
             levelScoreText = integerFormatter.format(levelScore),
             roundBagText = integerFormatter.format(roundBag),
-            currentScore = score,
             currentScoreText = integerFormatter.format(score),
             roundMultiplierText = decimalFormatter.format(roundMultiplier),
             progress = progress,
             progressText = percentFormatter.format(progress),
             sessionRecordText = integerFormatter.format(sessionRecord),
-            detonationRiskPercent = risk,
-            detonationRiskText = String.format(Locale.US, "%.1f%%", risk),
+            detonationRiskText = String.format(numberLocale, "%.1f%%", risk),
             riskLevel = riskLevel,
             canSecure = phase == GamePhase.PLAYING &&
                 hasRevealedSafeCell &&

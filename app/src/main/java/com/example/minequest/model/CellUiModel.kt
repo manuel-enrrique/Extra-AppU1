@@ -24,6 +24,5 @@ data class CellUiModel(
     val displayText: String = "",
     val isRevealed: Boolean = false,
     val isMine: Boolean = false,
-    val isFlagged: Boolean = false,
-    val isDetonated: Boolean = false
+    val isFlagged: Boolean = false
 )

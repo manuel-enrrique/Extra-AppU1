@@ -8,10 +8,10 @@ package com.example.minequest.model
  * never performs game math or manual string formatting.
  */
 data class MineQuestUiState(
-    val playerAlias: String = DEFAULT_ALIAS,
-    val aliasInput: String = DEFAULT_ALIAS,
-    val aliasError: AliasError? = null,
-    val aliasIsValid: Boolean = true,
+    val playerAlias: String = "",
+    val aliasInput: String = "",
+    val aliasError: AliasError? = AliasError.REQUIRED,
+    val aliasIsValid: Boolean = false,
 
     val gridSize: GridSizeOption = GridSizeOption.FIVE,
     val mines: Int = DEFAULT_MINES,
@@ -34,7 +34,6 @@ data class MineQuestUiState(
     val sessionScore: Int = 0,
     val roundBag: Int = 0,
     val roundBagText: String = "0",
-    val currentScore: Int = 0,
     val currentScoreText: String = "0",
     val roundMultiplier: Double = 1.0,
     val roundMultiplierText: String = "1.00",
@@ -42,7 +41,6 @@ data class MineQuestUiState(
     val progressText: String = "0%",
     val sessionRecord: Int = 0,
     val sessionRecordText: String = "0",
-    val detonationRiskPercent: Float = 0f,
     val detonationRiskText: String = "0.0%",
     val riskLevel: RiskLevel = RiskLevel.LOW,
 
@@ -58,7 +56,6 @@ data class MineQuestUiState(
     val historySequence: Int = 0
 ) {
     companion object {
-        const val DEFAULT_ALIAS = "Agente"
         const val DEFAULT_MINES = 5
         const val MIN_MINES = 2
         const val DEFAULT_MAX_MINES = 12

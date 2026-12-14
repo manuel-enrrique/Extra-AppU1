@@ -155,6 +155,15 @@ fun TacticalControlsSection(
                 onCheckedChange = onRadarHintsChanged
             )
 
+            if (!radarHintsEnabled) {
+                Text(
+                    text = stringResource(R.string.blind_mode_active),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.secondary,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
             TacticalSwitchRow(
                 title = stringResource(R.string.flag_mode_label),
                 description = stringResource(R.string.flag_mode_description),

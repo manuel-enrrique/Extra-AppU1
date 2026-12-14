@@ -23,7 +23,8 @@ class MineQuestViewModelTest {
         assertEquals(GamePhase.PLAYING, state.phase)
         assertTrue(state.levelGoal > 0)
         assertTrue(state.levelGoalText.isNotEmpty())
-        assertTrue(state.aliasIsValid)
+        assertEquals(AliasError.REQUIRED, state.aliasError)
+        assertFalse(state.aliasIsValid)
         assertTrue(state.board.count { it.isMine } == state.mines)
     }
 

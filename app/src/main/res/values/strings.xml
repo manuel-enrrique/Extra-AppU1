@@ -8,7 +8,6 @@
 
     <string name="level_number">Nivel %1$s</string>
     <string name="level_goal_label">Meta del nivel</string>
-    <string name="level_goal_value">Meta %1$s pts</string>
     <string name="level_score_label">Puntaje del nivel</string>
     <string name="current_score_label">Puntaje actual</string>
     <string name="outcome_detail">%1$s pts · x%2$s</string>
@@ -33,6 +32,7 @@
     <string name="game_over_title">Misión fallida</string>
     <string name="game_over_description">Revisa el tablero revelado. Los puntos asegurados se conservan en el récord.</string>
     <string name="game_over_record">Récord de sesión: %1$s pts</string>
+    <string name="game_over_lost_bag">Bolsa perdida: %1$s pts · x%2$s</string>
 
     <string name="controls_title">Configuración táctica</string>
     <string name="alias_label">Alias del jugador</string>
@@ -47,6 +47,7 @@
     <string name="mine_density_value">%1$s de %2$s minas</string>
     <string name="radar_hints_label">Pistas de radar</string>
     <string name="radar_hints_description">Números de adyacencia y despeje en cascada</string>
+    <string name="blind_mode_active">Modo intuición ciega activo · bono ×1.5</string>
     <string name="flag_mode_label">Modo bandera</string>
     <string name="flag_mode_description">Alterna entre destapar y marcar peligro</string>
     <string name="flags_placed_label">Banderas colocadas: %1$s</string>

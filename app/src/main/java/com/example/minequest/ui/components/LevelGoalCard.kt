@@ -67,6 +67,11 @@ fun LevelGoalCard(
             contentColor = MaterialTheme.colorScheme.onErrorContainer
         }
 
+        outcome == RoundOutcome.LEVEL_UP -> {
+            containerColor = mineQuestColors.riskLowContainer
+            contentColor = mineQuestColors.riskLowContent
+        }
+
         riskLevel == RiskLevel.HIGH -> {
             containerColor = mineQuestColors.riskHighContainer
             contentColor = mineQuestColors.riskHighContent
@@ -90,7 +95,7 @@ fun LevelGoalCard(
     }
 
     val statusText = when (phase) {
-        GamePhase.GAME_OVER -> stringResource(R.string.game_over_description)
+        GamePhase.GAME_OVER -> stringResource(R.string.status_busted)
         GamePhase.PLAYING -> when (outcome) {
             RoundOutcome.SECURED -> stringResource(R.string.status_secured)
             RoundOutcome.LEVEL_UP -> stringResource(R.string.status_level_up)
@@ -120,11 +125,13 @@ fun LevelGoalCard(
                         text = stringResource(R.string.level_number, levelText),
                         style = MaterialTheme.typography.headlineSmall
                     )
-                    Text(
-                        text = playerAlias,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = LocalContentColor.current.copy(alpha = 0.8f)
-                    )
+                    if (playerAlias.isNotBlank()) {
+                        Text(
+                            text = playerAlias,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = LocalContentColor.current.copy(alpha = 0.8f)
+                        )
+                    }
                 }
 
                 Surface(
@@ -155,7 +162,7 @@ fun LevelGoalCard(
             ) {
                 MetricBlock(
                     label = stringResource(R.string.level_goal_label),
-                    value = goalText,
+                    value = stringResource(R.string.score_value, goalText),
                     modifier = Modifier.weight(1f)
                 )
                 MetricBlock(
@@ -253,12 +260,27 @@ fun LevelGoalCard(
                         style = MaterialTheme.typography.titleLarge
                     )
                     Text(
+                        text = stringResource(R.string.game_over_description),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
                         text = stringResource(
                             R.string.game_over_record,
                             sessionRecordText
                         ),
                         style = MaterialTheme.typography.bodyMedium
                     )
+                    if (lastOutcomePointsText.isNotEmpty()) {
+                        Text(
+                            text = stringResource(
+                                R.string.game_over_lost_bag,
+                                lastOutcomePointsText,
+                                lastOutcomeMultiplierText
+                            ),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                     Button(
                         onClick = onRestart,
                         modifier = Modifier.fillMaxWidth(),

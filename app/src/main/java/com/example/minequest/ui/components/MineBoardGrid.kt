@@ -104,7 +104,14 @@ fun MineBoardGrid(
             }
 
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(
+                        width = 1.dp,
+                        color = MineQuestTheme.colors.boardFrame,
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                    .padding(6.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 cells.chunked(gridSize.coerceAtLeast(1)).forEach { rowCells ->
